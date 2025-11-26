@@ -1,17 +1,22 @@
 package com.tecSchool.tecSchool.service;
 
+import com.tecSchool.tecSchool.dto.StudentDTO;
 import com.tecSchool.tecSchool.dto.StudentRequest;
 import com.tecSchool.tecSchool.dto.TeacherRequest;
 import com.tecSchool.tecSchool.entity.Calification;
 import com.tecSchool.tecSchool.entity.Room;
 import com.tecSchool.tecSchool.entity.Student;
 import com.tecSchool.tecSchool.entity.Teacher;
+import com.tecSchool.tecSchool.enums.Role;
+import com.tecSchool.tecSchool.exception.ResourceNotFoundException;
+import com.tecSchool.tecSchool.mapper.StudentMapper;
 import com.tecSchool.tecSchool.repository.CalificationRepository;
 import com.tecSchool.tecSchool.repository.RoomRepository;
 import com.tecSchool.tecSchool.repository.StudentRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -27,50 +32,59 @@ public class StudentService {
         this.calificationRepository = calificationRepository;
     }
 
-    public List<Student> getStudentsByRoomId (UUID id) {
-        return studentRepository.getStudentsByRoomId(id);
+    public List<StudentDTO> getStudentsByRoomId (UUID id) {
+        return studentRepository.getStudentsByRoomId(id).stream().map(StudentMapper::toDTO).toList();
     }
 
-    public Student getStudentById(UUID id) {
+    public StudentDTO getStudentById(UUID id) {
         Student student = studentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Student Not Found"));
+                .orElseThrow(() -> new RuntimeException("Estudiante no encontrado"));
 
-        return student;
+		return StudentMapper.toDTO(student);
     }
 
-    public Student deleteStudentById (UUID id) {
+    public StudentDTO deleteStudentById (UUID id) {
         Student student = studentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Teacher Not Found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Estudiante no encontrado"));
 
         studentRepository.delete(student);
 
-        return student;
+        return StudentMapper.toDTO(student);
     }
 
-    public Student createStudent (StudentRequest studentRequest) {
+    public StudentDTO createStudent (StudentRequest studentRequest) {
         Room room =  roomRepository.findById(studentRequest.getRoomId())
-                .orElseThrow(() -> new RuntimeException("Room not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Aula no encontrada"));
         Student student = new Student();
 
         student.setAge(studentRequest.getAge());
         student.setName(studentRequest.getName());
-        student.setKey(studentRequest.getKey());
+        student.setAccessKey(studentRequest.getKey());
         student.setPassword(studentRequest.getPassword());
+		student.setRole(Role.STUDENT);
         student.setRoom(room);
 
         Student saved = studentRepository.save(student);
 
-        List<Calification> califications = room.getSubjects().stream()
-                .map(subject -> {
+        room.getSubjects().forEach(subject -> {
             Calification c = new Calification();
             c.setStudent(saved);
             c.setSubject(subject);
-            return c;
-        }).toList();
+			saved.getCalifications().add(c);
+        });
 
-        saved.setCalifications(califications);
-        calificationRepository.saveAll(califications);
+		Student created = studentRepository.save(saved);
 
-        return saved;
+        return StudentMapper.toDTO(created);
     }
+
+	public List<StudentDTO> getStudentsRankingByRoom (UUID roomId) {
+		Room room = roomRepository.findById(roomId)
+				.orElseThrow(() -> new ResourceNotFoundException("El aula no existe"));
+
+		return room.getStudents().stream()
+				.sorted(Comparator.comparingDouble(Student::studentProm).reversed())
+				.map(StudentMapper::toDTO)
+				.toList();
+	}
 }

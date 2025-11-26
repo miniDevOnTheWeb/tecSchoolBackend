@@ -1,61 +1,40 @@
 package com.tecSchool.tecSchool.entity;
 
 import jakarta.persistence.*;
-
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
-@Entity(name = "student")
+@Entity
 @Table(name = "students")
-public class Student {
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+public class Student extends User {
+	@ManyToOne
+	@JoinColumn(name = "room_id")
+	private Room room;
 
-    @Column(name = "name", nullable = false, unique = false)
-    private String name;
+	@OneToMany(mappedBy = "student", cascade = CascadeType.ALL, orphanRemoval = true)
+	private List<Calification> califications = new ArrayList<>();
 
-    @Column(name = "password", nullable = false, unique = false)
-    private String password;
+	public Room getRoom() { return room; }
+	public void setRoom(Room room) { this.room = room; }
 
-    @Column(name = "key", nullable = false, unique = false)
-    private String key;
+	public List<Calification> getCalifications() { return califications; }
+	public void setCalifications(List<Calification> califications) { this.califications = califications; }
 
-    @Column(name = "age", nullable = false, unique = false)
-    private Integer age;
+	public double studentProm() {
+		return califications.stream()
+				.filter(Calification::isModified)
+				.mapToDouble(c -> {
+					double subjectProm = 0;
+					int count = 0;
 
-    @ManyToOne
-    @JoinColumn(name = "room_id")
-    private Room room;
+					if (c.getModifiedFirst()) { subjectProm += c.getFirst(); count++; }
+					if (c.getModifiedSecond()) { subjectProm += c.getSecond(); count++; }
+					if (c.getModifiedThird()) { subjectProm += c.getThird(); count++; }
 
-    @OneToMany(mappedBy = "student", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Calification> califications = new ArrayList<>();
-
-    public List<Calification> getCalifications() {
-        return califications;
-    }
-
-    public void setCalifications(List<Calification> califications) {
-        this.califications = califications;
-    }
-
-    public void setRoom(Room room) {
-        this.room = room;
-    }
-
-    public Room getRoom() {
-        return room;
-    }
-
-    public UUID getId(){return id;}
-    public void setId(UUID id){this.id=id;}
-    public String getName(){return name;}
-    public void setName(String name){this.name=name;}
-    public String getPassword(){return password;}
-    public void setPassword(String password){this.password=password;}
-    public String getKey(){return key;}
-    public void setKey(String key){this.key=key;}
-    public Integer getAge(){return age;}
-    public void setAge(Integer age){this.age=age;}
+					return count > 0 ? subjectProm / count : 0;
+				})
+				.filter(p -> p >= 0)
+				.average()
+				.orElse(0);
+	}
 }

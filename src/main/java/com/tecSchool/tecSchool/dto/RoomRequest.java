@@ -3,6 +3,7 @@ package com.tecSchool.tecSchool.dto;
 import com.tecSchool.tecSchool.entity.Subject;
 import com.tecSchool.tecSchool.enums.Grade;
 import com.tecSchool.tecSchool.enums.Level;
+import com.tecSchool.tecSchool.enums.Section;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -17,24 +18,24 @@ public class RoomRequest {
     @NotNull(message = "El ciclo del grado no puede estar vacio")
     private Level level;
 
-    @NotBlank(message = "La seccion del grado es obligatoria")
-    private String section;
+    @NotNull(message = "La seccion del grado es obligatoria")
+    private Section section;
 
-    @NotBlank(message = "El responsable es obligatorio")
+    @NotNull(message = "El responsable es obligatorio")
     private UUID teacherId;
 
     @NotEmpty(message = "Las materias son obligatorias")
-    private List<Subject> subjects;
+    private List<UUID> subjects;
 
     public UUID getTeacherId() {
         return teacherId;
     }
 
-    public List<Subject> getSubjects() {
+    public List<UUID> getSubjects() {
         return subjects;
     }
 
-    public void setSubjects(List<Subject> subjects) {
+    public void setSubjects(List<UUID> subjects) {
         this.subjects = subjects;
     }
 
@@ -46,11 +47,11 @@ public class RoomRequest {
         return grade;
     }
 
-    public String getSection() {
+    public Section getSection() {
         return section;
     }
 
-    public void setSection(String section) {
+    public void setSection(Section section) {
         this.section = section;
     }
 

@@ -1,7 +1,10 @@
 package com.tecSchool.tecSchool.service;
 
+import com.tecSchool.tecSchool.dto.SubjectDTO;
 import com.tecSchool.tecSchool.dto.SubjectRequest;
 import com.tecSchool.tecSchool.entity.Subject;
+import com.tecSchool.tecSchool.exception.ResourceNotFoundException;
+import com.tecSchool.tecSchool.mapper.SubjectMapper;
 import com.tecSchool.tecSchool.repository.SubjectRepository;
 import org.springframework.stereotype.Service;
 
@@ -16,25 +19,25 @@ public class SubjectService {
         this.subjectRepository = subjectRepository;
     }
 
-    public Subject deleteSubjectById (UUID id) {
+    public SubjectDTO deleteSubjectById (UUID id) {
         Subject subject = subjectRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("subject not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Materia no encontrada"));
 
         subjectRepository.delete(subject);
 
-        return subject;
+        return SubjectMapper.toDTO(subject);
     }
 
-    public Subject createSubject (SubjectRequest subjectRequest) {
+    public SubjectDTO createSubject (SubjectRequest subjectRequest) {
         Subject subject = new Subject();
 
         subject.setName(subjectRequest.getName());
         Subject saved = subjectRepository.save(subject);
 
-        return saved;
+        return SubjectMapper.toDTO(subject);
     }
 
-    public List<Subject> getSubjects () {
-        return subjectRepository.findAll();
+    public List<SubjectDTO> getSubjects () {
+        return subjectRepository.findAll().stream().map(SubjectMapper::toDTO).toList();
     }
 }

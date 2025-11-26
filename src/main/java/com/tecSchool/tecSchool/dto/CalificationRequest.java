@@ -9,33 +9,40 @@ public class CalificationRequest {
     @NotNull(message = "El archivo de notas es obligatorio")
     private MultipartFile file;
 
-    @NotNull(message = "El aula es obligatoria")
-    private UUID roomId;
-
-    @NotNull(message = "El trimeste es obligatorio")
-    private int trimester;
-
-    public UUID getRoomId() {
-        return roomId;
-    }
-
+//    @NotNull(message = "El aula es obligatoria")
+//    private UUID roomId;
+//
+//	@NotNull(message = "La materia es obligatoria")
+//	private UUID subjectId;
+//
+//	@NotNull(message = "El trimestre es obligatorio")
+//	private int trimester;
+//
+//	public int getTrimester() {
+//		return trimester;
+//	}
+//	public void setTrimester(int trimester) {
+//		this.trimester = trimester;
+//	}
+//
+//	public UUID getSubjectId() {
+//		return subjectId;
+//	}
+//	public void setSubjectId(UUID subjectId) {
+//		this.subjectId = subjectId;
+//	}
+//
+//	public UUID getRoomId() {
+//        return roomId;
+//    }
     public MultipartFile getFile() {
         return file;
     }
-
-    public int getTrimester() {
-        return trimester;
-    }
-
-    public void setRoomId(UUID roomId) {
-        this.roomId = roomId;
-    }
-
+//
+//    public void setRoomId(UUID roomId) {
+//        this.roomId = roomId;
+//    }
     public void setFile(MultipartFile file) {
         this.file = file;
-    }
-
-    public void setTrimester(int trimester) {
-        this.trimester = trimester;
     }
 }

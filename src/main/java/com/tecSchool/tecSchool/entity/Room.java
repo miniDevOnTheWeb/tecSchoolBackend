@@ -2,6 +2,7 @@ package com.tecSchool.tecSchool.entity;
 
 import com.tecSchool.tecSchool.enums.Grade;
 import com.tecSchool.tecSchool.enums.Level;
+import com.tecSchool.tecSchool.enums.Section;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -15,11 +16,13 @@ public class Room {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+	@Enumerated(EnumType.STRING)
     @Column(name = "room_grade")
     private Grade roomGrade;
 
+	@Enumerated(EnumType.STRING)
     @Column(name = "room_section")
-    private String roomSection;
+    private Section roomSection;
 
     @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Student> students = new ArrayList<>();
@@ -29,16 +32,23 @@ public class Room {
     private Level level;
 
     @ManyToOne
-    @JoinColumn(name = "teacherId")
+    @JoinColumn(name = "teacher_id")
     private Teacher teacher;
 
-    @OneToMany(cascade = CascadeType.ALL)
+    @ManyToMany
     @JoinTable(
             name = "room_subjects",
             joinColumns = @JoinColumn(name = "room_id"),
             inverseJoinColumns = @JoinColumn(name = "subject_id")
     )
     private List<Subject> subjects = new ArrayList<>();
+
+	public double roomProm () {
+		return students.stream()
+				.mapToDouble(Student::studentProm)
+				.average()
+				.orElse(0);
+	}
 
     public void setSubjects(List<Subject> subjects) {
         this.subjects = subjects;
@@ -68,7 +78,7 @@ public class Room {
         return students;
     }
 
-    public String getRoomSection() {
+    public Section getRoomSection() {
         return roomSection;
     }
 
@@ -84,7 +94,7 @@ public class Room {
         this.students = students;
     }
 
-    public void setRoomSection(String roomSection) {
+    public void setRoomSection(Section roomSection) {
         this.roomSection = roomSection;
     }
 
